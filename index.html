@@ -124,11 +124,17 @@ e.preventDefault();err.hidden=true;
 var n=f.name.value.trim(),m=f.email.value.trim(),c=f.company.value.trim();
 if(!n||!m||!c||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Please fill in your name, a valid email and your company.';err.hidden=false;return;}
 btn.disabled=true;btn.textContent='Sending...';
-fetch('https://formsubmit.co/ajax/info@startersuitecrm.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+var data={name:n,email:m,company:c};
+var SHEET='https://script.google.com/macros/s/AKfycbycwgQLQ9c-yLBQaOABSs9L0pZtzZ3aQBae0vhJ9O4qQEsyQ7w1WxsmCCOe4Pe1tCw8/exec';
+var toSheet=fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+var toEmail=fetch('https://formsubmit.co/ajax/info@startersuitecrm.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify({name:n,email:m,company:c,_honey:f._honey.value,_subject:'Starter Suite CRM free trial request',_template:'table',_replyto:m})})
-.then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw new Error('fail');});})
-.then(function(){document.getElementById('formbox').hidden=true;document.getElementById('tmsg').textContent='Thanks, '+n.split(' ')[0]+'. We will email you shortly with your trial details.';document.getElementById('thanks').hidden=false;})
-.catch(function(){btn.disabled=false;btn.textContent='Get my free trial';err.textContent='Something went wrong. Please try again, or email info@startersuitecrm.com.';err.hidden=false;});
+.then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw new Error('fail');});});
+var emailOk=toEmail.then(function(){return true;},function(){return false;});
+Promise.all([toSheet.then(function(){return true;},function(){return false;}),emailOk]).then(function(res){
+if(!res[0]&&!res[1]){btn.disabled=false;btn.textContent='Get my free trial';err.textContent='Something went wrong. Please try again, or email info@startersuitecrm.com.';err.hidden=false;return;}
+document.getElementById('formbox').hidden=true;document.getElementById('tmsg').textContent='Thanks, '+n.split(' ')[0]+'. We will email you shortly with your trial details.';document.getElementById('thanks').hidden=false;
+});
 });
 })();
 </script>
